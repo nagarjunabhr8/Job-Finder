@@ -1,0 +1,34 @@
+{
+  "candidate_name": "Nagarjuna Behara",
+  "years_of_experience": 10,
+  "skills": [
+    "Selenium",
+    "Playwright",
+    "Java",
+    "TestNG",
+    "REST Assured",
+    "TypeScript",
+    "JavaScript",
+    "CI/CD",
+    "Automation Testing",
+    "API Testing"
+  ],
+  "location": "Hyderabad",
+  "location_alternatives": ["Remote", "Bengaluru", "Pune", "Chennai"],
+  "job_type": "Full-time",
+  "target_roles": [
+    "Senior Software Engineer",
+    "Automation Tester",
+    "SDET",
+    "Lead QA Engineer",
+    "Lead Software Engineer",
+    "Senior QA Engineer",
+    "Principal QA Engineer"
+  ],
+  "experience_range": {
+    "min": 8,
+    "max": 12
+  },
+  "salary_range": "optional",
+  "email": "nagarjunabhr8@gmail.com"
+}
