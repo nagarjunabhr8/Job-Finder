@@ -4,8 +4,11 @@ export interface SearchResult {
   snippet: string;
 }
 
+// Strip UTF-16 BOM (0xFEFF) that PowerShell pipe encoding can embed in env var values
+const stripBOM = (s: string) => (s.charCodeAt(0) === 0xFEFF ? s.slice(1) : s);
+
 export async function webSearch(query: string): Promise<SearchResult[]> {
-  const apiKey = process.env.SERPER_API_KEY;
+  const apiKey = stripBOM(process.env.SERPER_API_KEY ?? '');
   if (!apiKey) throw new Error('SERPER_API_KEY is not configured in .env.local');
 
   const res = await fetch('https://google.serper.dev/search', {

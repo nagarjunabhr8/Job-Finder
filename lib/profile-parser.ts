@@ -3,6 +3,10 @@ import Anthropic from '@anthropic-ai/sdk';
 import { webSearch, fetchPage } from './search';
 import type { CandidateProfile } from '../types';
 
+const stripBOM = (s: string) => (s.charCodeAt(0) === 0xFEFF ? s.slice(1) : s);
+const groqKey = () => stripBOM(process.env.GROQ_API_KEY ?? '');
+const anthropicKey = () => stripBOM(process.env.ANTHROPIC_API_KEY ?? '');
+
 type PartialProfile = Omit<CandidateProfile, 'email'>;
 
 const PARSE_PROMPT = (rawText: string) => `
@@ -32,16 +36,16 @@ Rules:
 async function parseWithAI(text: string): Promise<PartialProfile> {
   let raw = '';
 
-  if (process.env.GROQ_API_KEY) {
-    const client = new Groq({ apiKey: process.env.GROQ_API_KEY });
+  if (groqKey()) {
+    const client = new Groq({ apiKey: groqKey() });
     const res = await client.chat.completions.create({
       model: 'llama-3.3-70b-versatile',
       max_tokens: 1024,
       messages: [{ role: 'user', content: PARSE_PROMPT(text) }],
     });
     raw = res.choices[0].message.content ?? '';
-  } else if (process.env.ANTHROPIC_API_KEY) {
-    const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+  } else if (anthropicKey()) {
+    const client = new Anthropic({ apiKey: anthropicKey() });
     const res = await client.messages.create({
       model: 'claude-sonnet-4-6',
       max_tokens: 1024,

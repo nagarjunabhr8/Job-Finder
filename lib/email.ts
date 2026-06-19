@@ -120,12 +120,14 @@ function buildHTML(jobs: Job[], profile: CandidateProfile, date: string): string
 </html>`;
 }
 
+const stripBOM = (s: string) => (s.charCodeAt(0) === 0xFEFF ? s.slice(1) : s);
+
 export async function sendJobEmail(jobs: Job[], profile: CandidateProfile): Promise<void> {
-  const gmailUser = process.env.GMAIL_USER;
-  const gmailPass = process.env.GMAIL_APP_PASSWORD;
+  const gmailUser = stripBOM(process.env.GMAIL_USER ?? '');
+  const gmailPass = stripBOM(process.env.GMAIL_APP_PASSWORD ?? '');
 
   if (!gmailUser || !gmailPass) {
-    throw new Error('GMAIL_USER and GMAIL_APP_PASSWORD must be set in .env.local');
+    throw new Error('GMAIL_USER and GMAIL_APP_PASSWORD must be set in environment variables');
   }
 
   const transporter = nodemailer.createTransport({

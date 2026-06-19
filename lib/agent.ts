@@ -61,6 +61,11 @@ const GROQ_TOOLS: Groq.Chat.ChatCompletionTool[] = [
   },
 ];
 
+// Strip UTF-16 BOM (0xFEFF) that PowerShell pipe encoding can embed in env var values
+const stripBOM = (s: string) => (s.charCodeAt(0) === 0xFEFF ? s.slice(1) : s);
+const groqKey = () => stripBOM(process.env.GROQ_API_KEY ?? '');
+const anthropicKey = () => stripBOM(process.env.ANTHROPIC_API_KEY ?? '');
+
 // ── Prompt ────────────────────────────────────────────────────────────────────
 function buildAgentPrompt(p: CandidateProfile): string {
   const expMin = Math.max(0, p.experience - 2);
@@ -220,7 +225,7 @@ async function runWithAnthropic(
   onStatus: (msg: string) => void,
 ): Promise<Job[]> {
   onStatus('Provider: Claude (Anthropic)');
-  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+  const client = new Anthropic({ apiKey: anthropicKey() });
   const messages: Anthropic.MessageParam[] = [
     { role: 'user', content: buildAgentPrompt(profile) },
   ];
@@ -259,7 +264,7 @@ async function runWithGroq(
   onStatus: (msg: string) => void,
 ): Promise<Job[]> {
   onStatus('Provider: Llama 3.3 70B (Groq)');
-  const client = new Groq({ apiKey: process.env.GROQ_API_KEY });
+  const client = new Groq({ apiKey: groqKey() });
 
   const systemPrompt = buildAgentPrompt(profile);
   const messages: Groq.Chat.ChatCompletionMessageParam[] = [
@@ -316,7 +321,7 @@ export async function runJobFinderAgent(
   onStatus: (msg: string) => void,
 ): Promise<Job[]> {
   // Try Groq first
-  if (process.env.GROQ_API_KEY) {
+  if (groqKey()) {
     try {
       return await runWithGroq(profile, onStatus);
     } catch (err) {
@@ -326,7 +331,7 @@ export async function runJobFinderAgent(
         const waitTime = waitMatch ? ` (resets in ${waitMatch[1]})` : '';
         onStatus(`⚠ Groq rate limit reached${waitTime} — switching to Anthropic Claude…`);
 
-        if (process.env.ANTHROPIC_API_KEY) {
+        if (anthropicKey()) {
           return await runWithAnthropic(profile, onStatus);
         }
         throw new Error(
@@ -338,7 +343,7 @@ export async function runJobFinderAgent(
   }
 
   // Anthropic only
-  if (process.env.ANTHROPIC_API_KEY) return runWithAnthropic(profile, onStatus);
+  if (anthropicKey()) return runWithAnthropic(profile, onStatus);
 
   throw new Error('No AI provider configured. Set GROQ_API_KEY or ANTHROPIC_API_KEY in .env.local');
 }
